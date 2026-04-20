@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 
-from utils import extract_video_id, has_youtube_api_key, has_hf_token, get_env, fmt_number, truncate
+from utils import extract_video_id, has_hf_token, get_env, fmt_number, truncate
 from data_fetcher import fetch_comments, get_video_metadata
 from analysis import analyse_dataframe, compute_all_stats, generate_wordcloud
 from visualizations import (
@@ -138,12 +138,6 @@ with st.sidebar:
     st.markdown("## ⚙️ Configuration")
     st.markdown("---")
 
-    yt_key = st.text_input(
-        "YouTube API Key",
-        value=get_env("YOUTUBE_API_KEY", ""),
-        type="password",
-        help="Get from Google Cloud Console. Required for >200 comments.",
-    )
     hf_token = st.text_input(
         "HuggingFace Token",
         value=get_env("HUGGINGFACE_API_TOKEN", ""),
@@ -228,7 +222,7 @@ if not video_id:
     st.stop()
 
 # ── Fetch Comments ────────────────────────────────────────────────────────────
-cache_key = f"df_{video_id}_{max_comments}_{include_replies}_{bool(yt_key)}"
+cache_key = f"df_{video_id}_{max_comments}_{include_replies}"
 if cache_key not in st.session_state:
     with st.status("⏳ Fetching comments…", expanded=True) as status:
         prog = st.progress(0)
@@ -243,7 +237,6 @@ if cache_key not in st.session_state:
             df_raw = fetch_comments(
                 video_id=video_id,
                 max_comments=max_comments,
-                api_key=yt_key or None,
                 include_replies=include_replies,
                 progress_callback=progress_cb,
             )
@@ -262,9 +255,7 @@ if cache_key not in st.session_state:
         stats = compute_all_stats(df_analysed)
 
         # Fetch metadata
-        meta = {}
-        if yt_key:
-            meta = get_video_metadata(video_id, yt_key)
+        meta = get_video_metadata(video_id)
 
         st.session_state[cache_key] = (df_analysed, stats, meta)
         status.update(label=f"✅ Done — {len(df_analysed):,} comments analysed", state="complete")

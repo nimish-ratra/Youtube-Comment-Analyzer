@@ -25,9 +25,7 @@ A **production-ready Streamlit dashboard** for deep analysis of YouTube comments
 ```
 YoutubeCommentAnalyzer/
 ├── app.py               # Streamlit dashboard (main entry point)
-├── data_fetcher.py      # YouTube Data API v3 + scraping fallback
-├── analysis.py          # Full NLP pipeline
-├── visualizations.py    # Plotly chart functions
+├── data_fetcher.py      # youtube-comment-downloader + yt-dlp scraping
 ├── llm_summary.py       # HuggingFace LLM summary
 ├── utils.py             # Shared utilities
 ├── requirements.txt
@@ -64,9 +62,8 @@ copy .env.example .env   # Windows
 # or
 cp .env.example .env     # macOS/Linux
 ```
-Edit `.env` and add your keys:
+Edit `.env` and add your HuggingFace token:
 ```
-YOUTUBE_API_KEY=your_youtube_data_api_v3_key_here
 HUGGINGFACE_API_TOKEN=your_huggingface_api_token_here
 ```
 
@@ -80,13 +77,6 @@ Open [http://localhost:8501](http://localhost:8501) in your browser.
 
 ## API Keys
 
-### YouTube Data API v3
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a project → Enable **YouTube Data API v3**
-3. Create **API Key** credentials
-4. Paste into `.env` or the sidebar
-
-> **No API key?** The app will use a scraping fallback (limited to ~200 comments).
 
 ### HuggingFace Token
 1. Sign up at [huggingface.co](https://huggingface.co)
@@ -101,7 +91,6 @@ Open [http://localhost:8501](http://localhost:8501) in your browser.
 
 | Variable | Required | Description |
 |---|---|---|
-| `YOUTUBE_API_KEY` | Recommended | YouTube Data API v3 key |
 | `HUGGINGFACE_API_TOKEN` | Optional | HF Inference API token |
 | `HF_SUMMARIZER_MODEL` | Optional | Override default model (`mistralai/Mistral-7B-Instruct-v0.2`) |
 | `MAX_COMMENTS` | Optional | Override default max comments (500) |
@@ -118,7 +107,8 @@ Open [http://localhost:8501](http://localhost:8501) in your browser.
 - **[WordCloud](https://github.com/amueller/word_cloud)** — Word cloud generation
 - **[langdetect](https://github.com/Mimino666/langdetect)** — Language detection
 - **[HuggingFace Hub](https://huggingface.co/)** — LLM summarization
-- **[google-api-python-client](https://github.com/googleapis/google-api-python-client)** — YouTube API
+- **[youtube-comment-downloader](https://github.com/egbertbouman/youtube-comment-downloader)** — Comment scraping
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — Video metadata scraping
 
 ---
 

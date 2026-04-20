@@ -261,10 +261,7 @@ def get_env(key: str, default: Optional[str] = None) -> Optional[str]:
     return val.strip() if isinstance(val, str) else val
 
 
-def has_youtube_api_key() -> bool:
-    """Return True if a non-empty YOUTUBE_API_KEY env var is set."""
-    key = get_env("YOUTUBE_API_KEY")
-    return bool(key)
+
 
 
 def has_hf_token() -> bool:
